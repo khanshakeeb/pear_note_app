@@ -30,3 +30,4 @@
 # Generated at runtime
 /tmp/debug_kit.sqlite
 /.phpunit.cache/
+/config/Migrations/schema-dump-default.lock
