@@ -7,11 +7,33 @@ A notes app built with [CakePHP](https://cakephp.org) 5 for a YouTube tutorial s
 You only need [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 (or Docker Engine on Linux). PHP, Composer and MariaDB all run in containers.
 
-| Service | What it is | Open it at |
+### Access the environment
+
+Once the containers are running (see [First run](#first-run)):
+
+| What | URL / address | Login (defaults from `.env.example`) |
 |---|---|---|
-| `app` | PHP 8.2 + Apache | http://localhost:8765 |
-| `phpmyadmin` | Database admin UI | http://localhost:8080 |
-| `db` | MariaDB 11.4 | `localhost:3307` from a DB client (TablePlus, DBeaver) |
+| **App** (PHP 8.2 + Apache) | http://localhost:8765 | none |
+| **phpMyAdmin** | http://localhost:8080 | user `pear` / password `secret`, or `root` / `rootsecret` |
+| **MariaDB 11.4** from a desktop client (TablePlus, DBeaver, …) | host `localhost`, port `3307` | same as phpMyAdmin |
+| **MariaDB** from inside the app container | host `db`, port `3306` | used automatically via `DATABASE_URL` |
+
+Databases: `pear_note_app` for the app, `pear_note_app_test` for the test suite.
+If you changed the values in `.env`, use yours instead.
+
+### What's in the Docker setup
+
+```
+docker-compose.yml               # the 3 services: app, db, phpmyadmin
+.env.example                     # template: copy to .env (git-ignored) for passwords, salt, user IDs
+docker/
+├── php/
+│   ├── Dockerfile               # PHP 8.2 + Apache + extensions + Composer
+│   └── php.ini                  # dev settings: show errors, pick up edits instantly
+└── mariadb/
+    └── init/
+        └── 01-create-test-db.sh # runs once on first start: creates the test DB
+```
 
 ### First run
 
@@ -46,7 +68,7 @@ only when you need root.
 | Tests | `docker compose exec -u www-data app composer test` |
 | Code style | `docker compose exec -u www-data app composer cs-check` / `cs-fix` |
 | phpMyAdmin | http://localhost:8080 |
-| DB shell | `docker compose exec db mariadb -u pear -p pear_note_app` |
+| DB shell | `docker compose exec db mariadb -u pear -p pear_note_app` (your `MARIADB_USER` / `MARIADB_DATABASE`) |
 | Reset DB (**deletes all data**) | `docker compose down -v` |
 
 Edit code, save, refresh the browser. No restart needed.
@@ -55,6 +77,16 @@ or `HOST_UID`/`HOST_GID` in `.env`.
 
 Your database is stored in the `db-data` volume and survives `docker compose down`.
 Only `docker compose down -v` deletes it.
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `port is already allocated` on `up` | Something else uses 8765, 8080 or 3307. Stop it, or change the left-hand port in `docker-compose.yml` (e.g. `"8766:80"`). |
+| Welcome page says it can't connect to the database | Run `docker compose ps` and wait until `db` shows `healthy`. Check the passwords in `.env` use letters and numbers only. |
+| Tests fail with an unknown `pear_note_app_test` database | The test DB is only created on a brand-new volume. Run `docker compose down -v && docker compose up -d` once (this deletes your data). |
+| Changed `.env` passwords but login fails | MariaDB keeps the passwords it was first created with. Change them in phpMyAdmin, or reset with `docker compose down -v`. |
+| Linux: permission errors in `tmp/` or `logs/` | Set `HOST_UID`/`HOST_GID` in `.env` (see First run), then `docker compose up -d --build`. |
 
 ## Layout
 
