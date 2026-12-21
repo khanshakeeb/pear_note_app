@@ -49,8 +49,20 @@ docker compose exec -u www-data app bin/cake migrations migrate
 Open http://localhost:8765. The welcome page should say
 *"CakePHP is able to connect to the database."*
 
-Log in to phpMyAdmin with `MARIADB_USER` / `MARIADB_PASSWORD` from `.env`,
-or as `root` with `MARIADB_ROOT_PASSWORD` to create databases and users.
+### phpMyAdmin login
+
+Open http://localhost:8080 and sign in with one of these (defaults from `.env.example`):
+
+| Account | Username | Password | Use it for |
+|---|---|---|---|
+| App user | `pear` | `secret` | Everyday work on `pear_note_app` and `pear_note_app_test` |
+| Root | `root` | `rootsecret` | Creating databases and users, changing permissions |
+
+These come from `MARIADB_USER`, `MARIADB_PASSWORD` and `MARIADB_ROOT_PASSWORD` in your `.env`.
+If you changed them there, use your values.
+
+> These are development-only passwords. Change them in `.env` before the first
+> `docker compose up` if you want different ones.
 
 `-u www-data` runs commands as the same user as Apache, so files that Composer and
 `bake` create belong to you, not to root. Use plain `docker compose exec app bash`
