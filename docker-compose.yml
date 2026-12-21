@@ -45,5 +45,18 @@ services:
       interval: 5s
       retries: 10
 
+  # phpMyAdmin, a database admin UI at http://localhost:8080
+  # Log in with MARIADB_USER / MARIADB_PASSWORD (or root) from your .env.
+  phpmyadmin:
+    image: phpmyadmin:5.2.3
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: db
+      UPLOAD_LIMIT: 64M
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   db-data:
