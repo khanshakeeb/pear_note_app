@@ -1,55 +1,53 @@
-# CakePHP Application Skeleton
+# Pear Note App
 
-![Build Status](https://github.com/cakephp/app/actions/workflows/ci.yml/badge.svg?branch=5.x)
-[![Total Downloads](https://img.shields.io/packagist/dt/cakephp/app.svg?style=flat-square)](https://packagist.org/packages/cakephp/app)
-[![PHPStan](https://img.shields.io/badge/PHPStan-level%208-brightgreen.svg?style=flat-square)](https://github.com/phpstan/phpstan)
+A notes app built with [CakePHP](https://cakephp.org) 5 for a YouTube tutorial series.
 
-A skeleton for creating applications with [CakePHP](https://cakephp.org) 5.x.
+## Running with Docker
 
-The framework source code can be found here: [cakephp/cakephp](https://github.com/cakephp/cakephp).
+You only need [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+(or Docker Engine on Linux). PHP, Composer and MariaDB all run in containers.
 
-## Installation
+| Service | What it is | Open it at |
+|---|---|---|
+| `app` | PHP 8.2 + Apache | http://localhost:8765 |
+| `phpmyadmin` | Database admin UI | http://localhost:8080 |
+| `db` | MariaDB 11.4 | `localhost:3307` from a DB client (TablePlus, DBeaver) |
 
-1. Download [Composer](https://getcomposer.org/doc/00-intro.md) or update `composer self-update`.
-2. Run `php composer.phar create-project --prefer-dist cakephp/app [app_name]`.
-
-If Composer is installed globally, run
-
-```bash
-composer create-project --prefer-dist cakephp/app
-```
-
-In case you want to use a custom app dir name (e.g. `/myapp/`):
+### First run
 
 ```bash
-composer create-project --prefer-dist cakephp/app myapp
+cp .env.example .env                      # then set a salt and passwords
+docker compose up -d --build
+docker compose exec app composer install  # answer Y if asked about folder permissions
+docker compose exec app bin/cake migrations migrate
 ```
 
-You can now either use your machine's webserver to view the default home page, or start
-up the built-in webserver with:
+Open http://localhost:8765. The welcome page should say
+*"CakePHP is able to connect to the database."*
 
-```bash
-bin/cake server -p 8765
-```
+Log in to phpMyAdmin with `MARIADB_USER` / `MARIADB_PASSWORD` from `.env`,
+or as `root` with `MARIADB_ROOT_PASSWORD` to create databases and users.
 
-Then visit `http://localhost:8765` to see the welcome page.
+### Every day
 
-## Demo app
+| Task | Command |
+|---|---|
+| Start / stop | `docker compose up -d` / `docker compose down` |
+| Logs | `docker compose logs -f app` |
+| Shell in PHP container | `docker compose exec app bash` |
+| Composer | `docker compose exec app composer require …` |
+| Bake / cake commands | `docker compose exec app bin/cake bake …` |
+| Tests | `docker compose exec app composer test` |
+| Code style | `docker compose exec app composer cs-check` / `cs-fix` |
+| phpMyAdmin | http://localhost:8080 |
+| DB shell | `docker compose exec db mariadb -u pear -p pear_note_app` |
+| Reset DB (**deletes all data**) | `docker compose down -v` |
 
-Check out the [5.x-demo branch](https://github.com/cakephp/app/tree/5.x-demo), which contains demo migrations and a seeder.
-See the [README](https://github.com/cakephp/app/blob/5.x-demo/README.md) on how to get it running.
+Edit code, save, refresh the browser. No restart needed.
+Rebuild (`docker compose up -d --build`) only after changing files in `docker/php/`.
 
-## Update
-
-Since this skeleton is a starting point for your application and various files
-would have been modified as per your needs, there isn't a way to provide
-automated upgrades, so you have to do any updates manually.
-
-## Configuration
-
-Read and edit the environment specific `config/app_local.php` and set up the
-`'Datasources'` and any other configuration relevant for your application.
-Other environment agnostic settings can be changed in `config/app.php`.
+Your database is stored in the `db-data` volume and survives `docker compose down`.
+Only `docker compose down -v` deletes it.
 
 ## Layout
 
