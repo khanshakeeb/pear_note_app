@@ -2,7 +2,7 @@
 
 use Cake\Cache\Engine\FileEngine;
 use Cake\Database\Connection;
-use Cake\Database\Driver\Postgres;
+use Cake\Database\Driver\Mysql;
 use Cake\Log\Engine\FileLog;
 use Cake\Mailer\Transport\MailTransport;
 use function Cake\Core\env;
@@ -287,7 +287,7 @@ return [
          */
         'default' => [
             'className' => Connection::class,
-            'driver' => Postgres::class,
+            'driver' => Mysql::class,
             'persistent' => false,
             'timezone' => 'UTC',
 
@@ -330,7 +330,7 @@ return [
          */
         'test' => [
             'className' => Connection::class,
-            'driver' =>  Postgres::class,
+            'driver' => Mysql::class,
             'persistent' => false,
             'timezone' => 'UTC',
             'encoding' => 'utf8mb4',

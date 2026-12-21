@@ -28,7 +28,7 @@ return [
      *   You should treat it as extremely sensitive data.
      */
     'Security' => [
-        'salt' => env('SECURITY_SALT', '846395f0062e15aacf9f1756e50744fcbac6a760553b1e07aac7939dd1cfef85'),
+        'salt' => env('SECURITY_SALT'),
     ],
 
     /*
@@ -39,26 +39,10 @@ return [
      */
     'Datasources' => [
         'default' => [
-             'host' => 'localhost',
             /*
-             * CakePHP will use the default DB port based on the driver selected
-             * MySQL on MAMP uses port 8889, MAMP users will want to uncomment
-             * the following line and set the port accordingly
-             */
-            'port' => '5432',
-
-            'username' => 'khan',
-            'password' => '123456',
-
-            'database' => 'pear_note',//PostgreSQL/Databases/sandbox_pear_note_app
-            /*
-             * If not using the default 'public' schema with the PostgreSQL driver
-             * set it here.
-             */
-            'schema' => 'public',
-
-            /*
-             * You can use a DSN string to set the entire configuration
+             * All connection details come from DATABASE_URL,
+             * which docker-compose.yml builds from your .env file.
+             * Example: mysql://user:password@db/pear_note_app
              */
             'url' => env('DATABASE_URL', null),
         ],
@@ -67,12 +51,6 @@ return [
          * The test connection is used during the test suite.
          */
         'test' => [
-            'host' => 'localhost',
-            'port' => '5432',
-            'username' => 'khan',
-            'password' => '123456',
-            'database' => 'test_pear_note',
-            'schema' => 'public',
             'url' => env('DATABASE_TEST_URL', 'sqlite://127.0.0.1/tmp/tests.sqlite'),
         ],
     ],
