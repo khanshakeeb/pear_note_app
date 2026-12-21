@@ -148,8 +148,8 @@ First run:
 ```bash
 cp .env.example .env            # then set a salt and passwords
 docker compose up -d --build
-docker compose exec app composer install
-docker compose exec app bin/cake migrations migrate
+docker compose exec -u www-data app composer install
+docker compose exec -u www-data app bin/cake migrations migrate
 ```
 
 Open http://localhost:8765.
@@ -161,10 +161,10 @@ Every day:
 | Start / stop | `docker compose up -d` / `docker compose down` |
 | Logs | `docker compose logs -f app` |
 | Shell in PHP container | `docker compose exec app bash` |
-| Composer | `docker compose exec app composer require …` |
-| Bake / cake commands | `docker compose exec app bin/cake bake …` |
-| Tests | `docker compose exec app composer test` |
-| Code style | `docker compose exec app composer cs-check` / `cs-fix` |
+| Composer | `docker compose exec -u www-data app composer require …` |
+| Bake / cake commands | `docker compose exec -u www-data app bin/cake bake …` |
+| Tests | `docker compose exec -u www-data app composer test` |
+| Code style | `docker compose exec -u www-data app composer cs-check` / `cs-fix` |
 | phpMyAdmin | http://localhost:8080 |
 | DB shell | `docker compose exec db mariadb -u pear -p pear_note_app` |
 | Reset DB (destructive) | `docker compose down -v` |

@@ -26,6 +26,8 @@ RUN a2enmod rewrite
 ARG UID=1000
 ARG GID=1000
 RUN groupmod -o -g ${GID} www-data && usermod -o -u ${UID} www-data
+# www-data's home (/var/www) must be writable for Composer's cache.
+RUN chown www-data:www-data /var/www
 
 # Development PHP settings (show errors, pick up code changes instantly).
 COPY php.ini /usr/local/etc/php/conf.d/zz-dev.ini

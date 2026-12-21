@@ -17,9 +17,11 @@ You only need [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 
 ```bash
 cp .env.example .env                      # then set a salt and passwords
+# Linux only: run Apache as your user so you own the files it creates
+# echo "HOST_UID=$(id -u)" >> .env && echo "HOST_GID=$(id -g)" >> .env
 docker compose up -d --build
-docker compose exec app composer install  # answer Y if asked about folder permissions
-docker compose exec app bin/cake migrations migrate
+docker compose exec -u www-data app composer install  # answer Y if asked about folder permissions
+docker compose exec -u www-data app bin/cake migrations migrate
 ```
 
 Open http://localhost:8765. The welcome page should say
@@ -28,6 +30,10 @@ Open http://localhost:8765. The welcome page should say
 Log in to phpMyAdmin with `MARIADB_USER` / `MARIADB_PASSWORD` from `.env`,
 or as `root` with `MARIADB_ROOT_PASSWORD` to create databases and users.
 
+`-u www-data` runs commands as the same user as Apache, so files that Composer and
+`bake` create belong to you, not to root. Use plain `docker compose exec app bash`
+only when you need root.
+
 ### Every day
 
 | Task | Command |
@@ -35,16 +41,17 @@ or as `root` with `MARIADB_ROOT_PASSWORD` to create databases and users.
 | Start / stop | `docker compose up -d` / `docker compose down` |
 | Logs | `docker compose logs -f app` |
 | Shell in PHP container | `docker compose exec app bash` |
-| Composer | `docker compose exec app composer require …` |
-| Bake / cake commands | `docker compose exec app bin/cake bake …` |
-| Tests | `docker compose exec app composer test` |
-| Code style | `docker compose exec app composer cs-check` / `cs-fix` |
+| Composer | `docker compose exec -u www-data app composer require …` |
+| Bake / cake commands | `docker compose exec -u www-data app bin/cake bake …` |
+| Tests | `docker compose exec -u www-data app composer test` |
+| Code style | `docker compose exec -u www-data app composer cs-check` / `cs-fix` |
 | phpMyAdmin | http://localhost:8080 |
 | DB shell | `docker compose exec db mariadb -u pear -p pear_note_app` |
 | Reset DB (**deletes all data**) | `docker compose down -v` |
 
 Edit code, save, refresh the browser. No restart needed.
-Rebuild (`docker compose up -d --build`) only after changing files in `docker/php/`.
+Rebuild (`docker compose up -d --build`) only after changing files in `docker/php/`
+or `HOST_UID`/`HOST_GID` in `.env`.
 
 Your database is stored in the `db-data` volume and survives `docker compose down`.
 Only `docker compose down -v` deletes it.
