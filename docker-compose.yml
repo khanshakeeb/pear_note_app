@@ -1,0 +1,49 @@
+# pear_note_app development environment.
+# Start:  docker compose up -d      Stop:  docker compose down
+# Values like ${MARIADB_USER} come from your .env file.
+
+services:
+  # PHP 8.2 + Apache, serving the app at http://localhost:8765
+  app:
+    build:
+      context: ./docker/php
+      args:
+        UID: ${HOST_UID:-1000}
+        GID: ${HOST_GID:-1000}
+    ports:
+      - "8765:80"
+    volumes:
+      # Your project folder, live inside the container: edit, save, refresh.
+      - .:/var/www/html
+    environment:
+      DEBUG: "true"
+      SECURITY_SALT: ${SECURITY_SALT}
+      # "db" is the database service's name, Docker's network resolves it.
+      DATABASE_URL: mysql://${MARIADB_USER}:${MARIADB_PASSWORD}@db/${MARIADB_DATABASE}
+      DATABASE_TEST_URL: mysql://${MARIADB_USER}:${MARIADB_PASSWORD}@db/${MARIADB_DATABASE}_test
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # MariaDB, reachable from your Mac at localhost:3307
+  db:
+    image: mariadb:11.4.14
+    environment:
+      MARIADB_DATABASE: ${MARIADB_DATABASE}
+      MARIADB_USER: ${MARIADB_USER}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+    ports:
+      - "3307:3306"
+    volumes:
+      # Your data lives in this volume and survives "docker compose down".
+      - db-data:/var/lib/mysql
+      # Scripts here run once, the first time the database is created.
+      - ./docker/mariadb/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  db-data:
