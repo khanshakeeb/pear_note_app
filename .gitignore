@@ -26,3 +26,7 @@
 
 # Docker environment secrets
 /.env
+
+# Generated at runtime
+/tmp/debug_kit.sqlite
+/.phpunit.cache/
