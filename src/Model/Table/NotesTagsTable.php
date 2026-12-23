@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -13,7 +12,6 @@ use Cake\Validation\Validator;
  *
  * @property \App\Model\Table\NotesTable&\Cake\ORM\Association\BelongsTo $Notes
  * @property \App\Model\Table\TagsTable&\Cake\ORM\Association\BelongsTo $Tags
- *
  * @method \App\Model\Entity\NotesTag newEmptyEntity()
  * @method \App\Model\Entity\NotesTag newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\NotesTag> newEntities(array $data, array $options = [])
