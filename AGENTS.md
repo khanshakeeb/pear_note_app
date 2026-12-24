@@ -10,6 +10,8 @@ Design decisions live in `specs/`. Read the one that fits your task:
 - `specs/2026-12-21-docker-dev-environment-design.md`: Docker setup
 - `specs/2026-12-22-database-schema-design.md`: tables, relationships and
   migration rules
+- `specs/2026-12-24-rest-api-design.md`: REST API endpoints, response format and
+  controller rules
 
 Put new specs in `specs/` too, and add them to this list.
 

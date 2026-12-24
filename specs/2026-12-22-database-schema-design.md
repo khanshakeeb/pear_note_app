@@ -111,6 +111,25 @@ bin/cake migrations migrate
 bin/cake migrations status    # all six should say "up"
 ```
 
+## Demo data
+
+The seeds in `config/Seeds/` fill every table except `files` with random data
+from Faker. Every demo user has the password `secret123`.
+
+```bash
+bin/cake migrations seed
+```
+
+- **Seeds run alphabetically by default.** `getDependencies()` in each seed makes
+  parent tables run first.
+- **Run them on empty tables.** Running them twice adds more rows, and some notes
+  can get the same tag twice.
+- **To start again, reset the database.** This deletes all data:
+
+  ```bash
+  bin/cake migrations rollback -t 0 && bin/cake migrations migrate && bin/cake migrations seed
+  ```
+
 ## Things to know
 
 - **Deletes cascade.** Deleting a user deletes their notebooks, notes, tags and
