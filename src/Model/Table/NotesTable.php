@@ -75,10 +75,12 @@ class NotesTable extends Table
     {
         $validator
             ->integer('user_id')
+            ->requirePresence('user_id', 'create')
             ->notEmptyString('user_id');
 
         $validator
             ->integer('notebook_id')
+            ->requirePresence('notebook_id', 'create')
             ->notEmptyString('notebook_id');
 
         $validator

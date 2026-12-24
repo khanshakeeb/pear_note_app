@@ -62,35 +62,24 @@ return function (RouteBuilder $routes): void {
          */
         $builder->connect('/pages/*', 'Pages::display');
 
-        /*
-         * Connect catchall routes for all controllers.
-         *
-         * The `fallbacks` method is a shortcut for
-         *
-         * ```
-         * $builder->connect('/{controller}', ['action' => 'index']);
-         * $builder->connect('/{controller}/{action}/*', []);
-         * ```
-         *
-         * It is NOT recommended to use fallback routes after your initial prototyping phase!
-         * See https://book.cakephp.org/5/en/development/routing.html#fallbacks-method for more information
-         */
-        $builder->fallbacks();
+        // Health check: is the app working?
+        $builder->connect('/health', ['controller' => 'Health', 'action' => 'index']);
     });
 
     /*
-     * If you need a different set of middleware or none at all,
-     * open new scope and define routes there.
+     * REST API. Each resources() call connects these URLs, for example for notes:
      *
-     * ```
-     * $routes->scope('/api', function (RouteBuilder $builder): void {
-     *     // No $builder->applyMiddleware() here.
-     *
-     *     // Parse specified extensions from URLs
-     *     // $builder->setExtensions(['json', 'xml']);
-     *
-     *     // Connect API actions here.
-     * });
-     * ```
+     * GET    /api/notes      index
+     * GET    /api/notes/1    view
+     * POST   /api/notes      add
+     * PUT    /api/notes/1    edit (PATCH works too)
+     * DELETE /api/notes/1    delete
      */
+    $routes->scope('/api', function (RouteBuilder $builder): void {
+        $builder->resources('Users');
+        $builder->resources('Notebooks');
+        $builder->resources('Notes');
+        $builder->resources('Tags');
+        $builder->resources('Files');
+    });
 };

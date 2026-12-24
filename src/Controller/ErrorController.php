@@ -33,6 +33,11 @@ class ErrorController extends AppController
     public function initialize(): void
     {
         // Only add parent::initialize() if you are confident your `AppController` is safe.
+
+        // API errors are JSON too
+        if (str_starts_with($this->request->getPath(), '/api/')) {
+            $this->viewBuilder()->setClassName('Json');
+        }
     }
 
     /**

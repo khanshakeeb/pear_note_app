@@ -1,0 +1,95 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controller;
+
+/**
+ * Notes Controller
+ *
+ * @property \App\Model\Table\NotesTable $Notes
+ */
+class NotesController extends ApiController
+{
+    /**
+     * List notes, one page at a time: GET /api/notes?page=1
+     *
+     * @return void
+     */
+    public function index(): void
+    {
+        $notes = $this->paginate($this->Notes->find()->contain(['Users', 'Notebooks']));
+
+        $this->respond([
+            'notes' => $notes,
+            'pagination' => [
+                'page' => $notes->currentPage(),
+                'pages' => $notes->pageCount(),
+                'total' => $notes->totalCount(),
+            ],
+        ]);
+    }
+
+    /**
+     * Show one note: GET /api/notes/1
+     *
+     * @param string $id Note id.
+     * @return void
+     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
+     */
+    public function view(string $id): void
+    {
+        $note = $this->Notes->get($id, contain: ['Users', 'Notebooks', 'Tags', 'Files']);
+
+        $this->respond(['note' => $note]);
+    }
+
+    /**
+     * Create a note: POST /api/notes
+     *
+     * @return void
+     */
+    public function add(): void
+    {
+        $note = $this->Notes->newEntity($this->request->getData());
+
+        if ($this->Notes->save($note)) {
+            $this->respond(['note' => $note], 201);
+        } else {
+            $this->respond(['errors' => $note->getErrors()], 422);
+        }
+    }
+
+    /**
+     * Update a note: PUT or PATCH /api/notes/1
+     *
+     * @param string $id Note id.
+     * @return void
+     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
+     */
+    public function edit(string $id): void
+    {
+        $note = $this->Notes->get($id, contain: ['Tags']);
+        $note = $this->Notes->patchEntity($note, $this->request->getData());
+
+        if ($this->Notes->save($note)) {
+            $this->respond(['note' => $note]);
+        } else {
+            $this->respond(['errors' => $note->getErrors()], 422);
+        }
+    }
+
+    /**
+     * Delete a note: DELETE /api/notes/1
+     *
+     * @param string $id Note id.
+     * @return void
+     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
+     */
+    public function delete(string $id): void
+    {
+        $note = $this->Notes->get($id);
+        $this->Notes->deleteOrFail($note);
+
+        $this->respond(['message' => 'The note has been deleted.']);
+    }
+}
