@@ -1,7 +1,8 @@
 # REST API for pear_note_app
 
 Date: 2026-12-24
-Status: Implemented. There is no login yet, see "Not done yet".
+Status: Implemented. Login was added on 2026-12-25, see
+`specs/2026-12-25-jwt-authentication-design.md`.
 
 ## Intent
 
@@ -22,6 +23,14 @@ Each one has the same URLs, for example for notes:
 | `PUT` or `PATCH /api/notes/1` | `edit` | 200 |
 | `DELETE /api/notes/1` | `delete` | 200 |
 
+Two more endpoints let people in. They are the only ones that work without a
+token:
+
+| Request | Success code | Response |
+|---|---|---|
+| `POST /api/signup` | 201 | `{"user": {...}}` |
+| `POST /api/login` | 200 | `{"token": "...", "user": {...}}` |
+
 `GET /health` is outside `/api`. It returns 200 if the database answers and 503
 if it doesn't.
 
@@ -31,6 +40,8 @@ if it doesn't.
 - **A list:** `{"notes": [...], "pagination": {"page": 1, "pages": 3, "total": 60}}`
 - **Deleted:** `{"message": "The note has been deleted."}`
 - **Invalid data (422):** `{"errors": {"title": {"_required": "This field is required"}}}`
+- **Not logged in (401):** the same format as other errors. A failed login only has
+  a `message`.
 - **Other errors:** `{"message": "...", "url": "...", "code": 404}`. Broken JSON
   gives 400 and a missing record gives 404. In debug mode, `file` and `line` are
   added.
@@ -46,7 +57,11 @@ if it doesn't.
 4. **Require foreign keys on create.** Bake doesn't do this. Add
    `->requirePresence('user_id', 'create')` in the table class. Without it, a
    missing `user_id` gives a 500 database error instead of a 422.
-5. **Test every action** in `tests/TestCase/Controller/`.
+5. **Every action needs a token.** `ApiController` takes care of it. To open an
+   action to everyone, call `$this->Authentication->allowUnauthenticated(['name'])`
+   in the controller's `initialize()`, like `AuthController` does.
+6. **Test every action** in `tests/TestCase/Controller/`. Use `ApiAuthTrait` to send
+   a token.
 
 ## How it was made
 
@@ -69,9 +84,15 @@ if it doesn't.
 ## Try it
 
 ```bash
-curl http://localhost:8765/api/notes/1
+# Log in first (use an email from your users table) and copy the token
+curl -X POST http://localhost:8765/api/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"you@example.com","password":"secret123"}'
+
+curl http://localhost:8765/api/notes/1 -H 'Authorization: Bearer <token>'
 
 curl -X POST http://localhost:8765/api/tags \
+  -H 'Authorization: Bearer <token>' \
   -H 'Content-Type: application/json' \
   -d '{"user_id":1,"name":"php"}'
 ```
@@ -80,13 +101,8 @@ curl -X POST http://localhost:8765/api/tags \
 
 Don't put the API online before these are fixed:
 
-- **No login.** Anyone who can reach the API can read, change and delete
-  everything. If login uses cookies, `/api` needs CSRF protection again.
-- **Passwords are saved as plain text** by `POST /api/users`. The `User` entity
-  has to hash them.
-- **`reset_password` is in the responses.** Add it to `$_hidden` in the `User`
-  entity.
-- **Owners aren't checked.** Clients choose the `user_id`, and a note can go in
-  another user's notebook.
+- **Owners aren't checked.** Any logged-in user can read, change and delete
+  everyone's data, even other users' passwords. Clients choose the `user_id`, and
+  a note can go in another user's notebook.
 - **No file uploads.** `/api/files` only saves the details of a file, not the
   file itself.

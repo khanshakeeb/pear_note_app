@@ -1,7 +1,7 @@
 # JWT authentication for pear_note_app
 
 Date: 2026-12-25
-Status: Approved, not implemented yet.
+Status: Implemented.
 Plan: `specs/2026-12-25-jwt-authentication-plan.md`
 
 ## Intent

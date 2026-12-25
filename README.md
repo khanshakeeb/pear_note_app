@@ -90,6 +90,23 @@ or `HOST_UID`/`HOST_GID` in `.env`.
 Your database is stored in the `db-data` volume and survives `docker compose down`.
 Only `docker compose down -v` deletes it.
 
+### Log in to the API
+
+Everything under `/api` needs a token, except signup and login.
+
+```bash
+# 1. Create an account
+curl -X POST http://localhost:8765/api/signup -H 'Content-Type: application/json' \
+  -d '{"name":"Alice","email":"alice@example.com","password":"secret123"}'
+
+# 2. Log in and copy the token from the response. It works for 1 hour.
+curl -X POST http://localhost:8765/api/login -H 'Content-Type: application/json' \
+  -d '{"email":"alice@example.com","password":"secret123"}'
+
+# 3. Send the token with every request
+curl http://localhost:8765/api/notes -H 'Authorization: Bearer <token>'
+```
+
 ### Troubleshooting
 
 | Problem | Fix |
@@ -98,6 +115,7 @@ Only `docker compose down -v` deletes it.
 | Welcome page says it can't connect to the database | Run `docker compose ps` and wait until `db` shows `healthy`. Check the passwords in `.env` use letters and numbers only. |
 | Tests fail with an unknown `pear_note_app_test` database | The test DB is only created on a brand-new volume. Run `docker compose down -v && docker compose up -d` once (this deletes your data). |
 | Changed `.env` passwords but login fails | MariaDB keeps the passwords it was first created with. Change them in phpMyAdmin, or reset with `docker compose down -v`. |
+| Login gives a 500 error: `Provided key is too short` | `SECURITY_SALT` in `.env` needs at least 32 characters. Make one with `openssl rand -hex 32`, then run `docker compose up -d`. |
 | Linux: permission errors in `tmp/` or `logs/` | Set `HOST_UID`/`HOST_GID` in `.env` (see First run), then `docker compose up -d --build`. |
 
 ## Layout
