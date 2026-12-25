@@ -76,6 +76,8 @@ return function (RouteBuilder $routes): void {
      * DELETE /api/notes/1    delete
      */
     $routes->scope('/api', function (RouteBuilder $builder): void {
+        $builder->post('/signup', ['controller' => 'Auth', 'action' => 'signup']);
+
         $builder->resources('Users');
         $builder->resources('Notebooks');
         $builder->resources('Notes');
