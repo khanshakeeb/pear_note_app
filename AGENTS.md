@@ -12,6 +12,7 @@ Design decisions live in `specs/`. Read the one that fits your task:
   migration rules
 - `specs/2026-12-24-rest-api-design.md`: REST API endpoints, response format and
   controller rules
+- `specs/2026-12-25-jwt-authentication-design.md`: signup, login and API tokens
 
 Put new specs in `specs/` too, and add them to this list.
 
