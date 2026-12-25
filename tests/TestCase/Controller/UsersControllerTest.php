@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Test\TestCase\Controller;
 
+use App\Test\ApiAuthTrait;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 
@@ -13,6 +14,7 @@ use Cake\TestSuite\TestCase;
  */
 class UsersControllerTest extends TestCase
 {
+    use ApiAuthTrait;
     use IntegrationTestTrait;
 
     /**
@@ -29,7 +31,7 @@ class UsersControllerTest extends TestCase
     ];
 
     /**
-     * Send and receive JSON in every test.
+     * Send and receive JSON as a logged-in user in every test.
      *
      * @return void
      */
@@ -37,9 +39,7 @@ class UsersControllerTest extends TestCase
     {
         parent::setUp();
 
-        $this->configRequest([
-            'headers' => ['Content-Type' => 'application/json', 'Accept' => 'application/json'],
-        ]);
+        $this->sendJson($this->tokenFor());
     }
 
     /**

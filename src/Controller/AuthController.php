@@ -21,6 +21,19 @@ class AuthController extends ApiController
     private const TOKEN_LIFETIME = 3600;
 
     /**
+     * Initialization hook method.
+     *
+     * @return void
+     */
+    public function initialize(): void
+    {
+        parent::initialize();
+
+        // You can't have a token yet when you sign up or log in
+        $this->Authentication->allowUnauthenticated(['signup', 'login']);
+    }
+
+    /**
      * Create an account: POST /api/signup
      *
      * @return void

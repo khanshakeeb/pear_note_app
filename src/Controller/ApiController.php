@@ -7,6 +7,9 @@ namespace App\Controller;
  * Base class for all REST API controllers.
  *
  * Every response is JSON, so the actions don't need template files.
+ * Every action needs a logged-in user, unless the controller allows it without one.
+ *
+ * @property \Authentication\Controller\Component\AuthenticationComponent $Authentication
  */
 abstract class ApiController extends AppController
 {
@@ -20,6 +23,11 @@ abstract class ApiController extends AppController
         parent::initialize();
 
         $this->viewBuilder()->setClassName('Json');
+
+        // Without a valid token, the request stops here with a 401
+        $this->loadComponent('Authentication.Authentication', [
+            'unauthenticatedMessage' => 'Please log in and send a valid token.',
+        ]);
     }
 
     /**
