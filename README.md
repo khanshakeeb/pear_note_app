@@ -114,8 +114,9 @@ curl http://localhost:8765/api/notes -H 'Authorization: Bearer <token>'
 | `port is already allocated` on `up` | Something else uses 8765, 8080 or 3307. Stop it, or change the left-hand port in `docker-compose.yml` (e.g. `"8766:80"`). |
 | Welcome page says it can't connect to the database | Run `docker compose ps` and wait until `db` shows `healthy`. Check the passwords in `.env` use letters and numbers only. |
 | Tests fail with an unknown `pear_note_app_test` database | The test DB is only created on a brand-new volume. Run `docker compose down -v && docker compose up -d` once (this deletes your data). |
-| Changed `.env` passwords but login fails | MariaDB keeps the passwords it was first created with. Change them in phpMyAdmin, or reset with `docker compose down -v`. |
+| Changed `.env` passwords but the database login fails | MariaDB keeps the passwords it was first created with. Change them in phpMyAdmin, or reset with `docker compose down -v`. |
 | Login gives a 500 error: `Provided key is too short` | `SECURITY_SALT` in `.env` needs at least 32 characters. Make one with `openssl rand -hex 32`, then run `docker compose up -d`. |
+| API login says `Invalid email or password.` for a user you made before login was added | That password was saved as plain text, so it can't be checked. Delete the user in phpMyAdmin (this also deletes their notes) and sign up again, or set the password again with `PATCH /api/users/<id>` and another user's token. |
 | Linux: permission errors in `tmp/` or `logs/` | Set `HOST_UID`/`HOST_GID` in `.env` (see First run), then `docker compose up -d --build`. |
 
 ## Layout
