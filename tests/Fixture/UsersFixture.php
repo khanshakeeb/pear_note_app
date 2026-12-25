@@ -21,8 +21,8 @@ class UsersFixture extends TestFixture
             [
                 'id' => 1,
                 'name' => 'Lorem ipsum dolor sit amet',
-                'email' => 'Lorem ipsum dolor sit amet',
-                'password' => 'Lorem ipsum dolor sit amet',
+                'email' => 'user@example.com',
+                'password' => password_hash('secret123', PASSWORD_DEFAULT),
                 'active' => 1,
                 'reset_password' => 'Lorem ipsum dolor sit amet',
                 'last_login' => 1798027664,

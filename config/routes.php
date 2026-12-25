@@ -77,6 +77,7 @@ return function (RouteBuilder $routes): void {
      */
     $routes->scope('/api', function (RouteBuilder $builder): void {
         $builder->post('/signup', ['controller' => 'Auth', 'action' => 'signup']);
+        $builder->post('/login', ['controller' => 'Auth', 'action' => 'login']);
 
         $builder->resources('Users');
         $builder->resources('Notebooks');

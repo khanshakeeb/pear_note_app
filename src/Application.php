@@ -16,6 +16,10 @@ declare(strict_types=1);
  */
 namespace App;
 
+use Authentication\AuthenticationService;
+use Authentication\AuthenticationServiceInterface;
+use Authentication\AuthenticationServiceProviderInterface;
+use Authentication\Middleware\AuthenticationMiddleware;
 use Cake\Core\Configure;
 use Cake\Core\ContainerInterface;
 use Cake\Datasource\FactoryLocator;
@@ -28,6 +32,7 @@ use Cake\Http\MiddlewareQueue;
 use Cake\ORM\Locator\TableLocator;
 use Cake\Routing\Middleware\AssetMiddleware;
 use Cake\Routing\Middleware\RoutingMiddleware;
+use Cake\Utility\Security;
 use Psr\Http\Message\ServerRequestInterface;
 
 /**
@@ -38,7 +43,7 @@ use Psr\Http\Message\ServerRequestInterface;
  *
  * @extends \Cake\Http\BaseApplication<\App\Application>
  */
-class Application extends BaseApplication
+class Application extends BaseApplication implements AuthenticationServiceProviderInterface
 {
     /**
      * Load all the application configuration and bootstrap logic.
@@ -91,9 +96,53 @@ class Application extends BaseApplication
 
             // Cross Site Request Forgery (CSRF) Protection Middleware
             // https://book.cakephp.org/5/en/security/csrf.html#cross-site-request-forgery-csrf-middleware
-            ->add($csrf);
+            ->add($csrf)
+
+            // Find out who is sending the request. It needs the route and the
+            // parsed body, so it comes after them.
+            ->add(new AuthenticationMiddleware($this));
 
         return $middlewareQueue;
+    }
+
+    /**
+     * Decide how to check who is sending the request.
+     *
+     * @param \Psr\Http\Message\ServerRequestInterface $request The request.
+     * @return \Authentication\AuthenticationServiceInterface
+     */
+    public function getAuthenticationService(ServerRequestInterface $request): AuthenticationServiceInterface
+    {
+        $service = new AuthenticationService();
+        // Only find users with active = true
+        $resolver = ['className' => 'Authentication.Orm', 'finder' => 'active'];
+        $params = (array)$request->getAttribute('params');
+
+        // Login: check the email and password
+        if (($params['controller'] ?? null) === 'Auth' && ($params['action'] ?? null) === 'login') {
+            $fields = ['username' => 'email', 'password' => 'password'];
+            $service->loadAuthenticator('Authentication.Form', [
+                'fields' => $fields,
+                'identifier' => [
+                    'className' => 'Authentication.Password',
+                    'fields' => $fields,
+                    'resolver' => $resolver,
+                ],
+            ]);
+
+            return $service;
+        }
+
+        // Everything else: check the token
+        $service->loadAuthenticator('Authentication.Jwt', [
+            'identifier' => ['className' => 'Authentication.JwtSubject', 'resolver' => $resolver],
+            'secretKey' => Security::getSalt(),
+            'algorithm' => 'HS256',
+            'returnPayload' => false, // load the user from the database
+            'queryParam' => null, // no ?token= in URLs, they end up in logs
+        ]);
+
+        return $service;
     }
 
     /**
