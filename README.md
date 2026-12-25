@@ -107,6 +107,14 @@ curl -X POST http://localhost:8765/api/login -H 'Content-Type: application/json'
 curl http://localhost:8765/api/notes -H 'Authorization: Bearer <token>'
 ```
 
+### Try the API with Postman
+
+1. In [Postman](https://www.postman.com/downloads/), click **Import** and choose
+   `postman/pear_note_app.postman_collection.json`.
+2. Send **Auth > Sign up**, then **Auth > Log in**. The token is saved for you, and
+   every other request sends it.
+3. Try the rest. Create a notebook before a note, and a note before a file.
+
 ### Troubleshooting
 
 | Problem | Fix |
