@@ -28,8 +28,8 @@ docker-compose.yml               # the 3 services: app, db, phpmyadmin
 .env.example                     # template: copy to .env (git-ignored) for passwords, salt, user IDs
 docker/
 ├── php/
-│   ├── Dockerfile               # PHP 8.2 + Apache + extensions + Composer
-│   └── php.ini                  # dev settings: show errors, pick up edits instantly
+│   ├── Dockerfile               # PHP 8.2 + Apache + extensions + Xdebug + Composer
+│   └── php.ini                  # dev settings: show errors, pick up edits instantly, Xdebug
 └── mariadb/
     └── init/
         └── 01-create-test-db.sh # runs once on first start: creates the test DB
@@ -124,6 +124,19 @@ To see that users can't reach each other's notes:
 2. Change the `email` variable to `bob@example.com`, then sign up and log in again.
 3. Send **Notes > View note**. It still asks for Alice's note, so Bob gets a 404.
 
+### Debug with VS Code
+
+Xdebug runs in the app container, so you can pause the code and look at the variables.
+
+1. Open the project in VS Code and install the **PHP Debug** extension
+   (`xdebug.php-debug`). VS Code suggests it for you.
+2. Click to the left of a line number to set a breakpoint, for example inside `login()`
+   in `src/Controller/AuthController.php`.
+3. Open **Run and Debug**, choose **Listen for Xdebug** and start it.
+4. Load a page or send a request from Postman. VS Code stops at your breakpoint.
+
+If you set up the project before Xdebug was added, run `docker compose up -d --build` once.
+
 ### Troubleshooting
 
 | Problem | Fix |
@@ -134,6 +147,7 @@ To see that users can't reach each other's notes:
 | Changed `.env` passwords but the database login fails | MariaDB keeps the passwords it was first created with. Change them in phpMyAdmin, or reset with `docker compose down -v`. |
 | Login gives a 500 error: `Provided key is too short` | `SECURITY_SALT` in `.env` needs at least 32 characters. Make one with `openssl rand -hex 32`, then run `docker compose up -d`. |
 | API login says `Invalid email or password.` for a user you made before login was added | That password was saved as plain text, so it can't be checked. Delete the user in phpMyAdmin (this also deletes their notes) and sign up again. |
+| VS Code doesn't stop at a breakpoint | Check that **Listen for Xdebug** is running and that nothing else uses port 9003. Then check that `docker compose exec app php -v` mentions Xdebug. If it doesn't, run `docker compose up -d --build`. |
 | Linux: permission errors in `tmp/` or `logs/` | Set `HOST_UID`/`HOST_GID` in `.env` (see First run), then `docker compose up -d --build`. |
 
 ## Layout
