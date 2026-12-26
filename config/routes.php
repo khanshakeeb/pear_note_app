@@ -79,7 +79,8 @@ return function (RouteBuilder $routes): void {
         $builder->post('/signup', ['controller' => 'Auth', 'action' => 'signup']);
         $builder->post('/login', ['controller' => 'Auth', 'action' => 'login']);
 
-        $builder->resources('Users');
+        // You can't list users, and signup creates them
+        $builder->resources('Users', ['only' => ['view', 'update', 'delete']]);
         $builder->resources('Notebooks');
         $builder->resources('Notes');
         $builder->resources('Tags');

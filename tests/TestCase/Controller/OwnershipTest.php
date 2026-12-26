@@ -298,6 +298,96 @@ class OwnershipTest extends TestCase
     }
 
     /**
+     * Bob can't see Alice's account.
+     *
+     * @return void
+     */
+    public function testViewOtherUser(): void
+    {
+        $this->get('/api/users/1');
+
+        $this->assertResponseCode(404);
+    }
+
+    /**
+     * Bob can't change Alice's password and log in as her.
+     *
+     * @return void
+     */
+    public function testEditOtherUser(): void
+    {
+        $users = $this->getTableLocator()->get('Users');
+        $password = $users->get(1)->get('password');
+
+        $this->patch('/api/users/1', (string)json_encode(['password' => 'hacked123']));
+
+        $this->assertResponseCode(404);
+        $this->assertSame($password, $users->get(1)->get('password'));
+    }
+
+    /**
+     * Bob can't delete Alice.
+     *
+     * @return void
+     */
+    public function testDeleteOtherUser(): void
+    {
+        $this->delete('/api/users/1');
+
+        $this->assertResponseCode(404);
+        $this->assertTrue($this->getTableLocator()->get('Users')->exists(['id' => 1]));
+    }
+
+    /**
+     * Bob can only change his name, email and password.
+     *
+     * @return void
+     */
+    public function testEditYourselfIgnoresOtherFields(): void
+    {
+        $this->patch('/api/users/2', (string)json_encode([
+            'name' => 'Bobby',
+            'active' => false,
+            'tags' => ['_ids' => [1]],
+        ]));
+
+        $this->assertResponseCode(200);
+        $user = $this->getTableLocator()->get('Users')->get(2);
+        $this->assertSame('Bobby', $user->get('name'));
+        $this->assertTrue($user->get('active'));
+        $this->assertSame(1, $this->getTableLocator()->get('Tags')->get(1)->get('user_id'));
+    }
+
+    /**
+     * Nobody can list all users.
+     *
+     * @return void
+     */
+    public function testNoUserList(): void
+    {
+        $this->get('/api/users');
+
+        $this->assertResponseCode(404);
+    }
+
+    /**
+     * Accounts are created with POST /api/signup.
+     *
+     * @return void
+     */
+    public function testNoUserAdd(): void
+    {
+        $this->post('/api/users', (string)json_encode([
+            'name' => 'Eve',
+            'email' => 'eve@example.com',
+            'password' => 'secret123',
+        ]));
+
+        $this->assertResponseCode(404);
+        $this->assertSame(2, $this->getTableLocator()->get('Users')->find()->count());
+    }
+
+    /**
      * Get the record that was created last.
      *
      * @param string $table The table name.

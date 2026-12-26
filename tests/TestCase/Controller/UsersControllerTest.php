@@ -43,23 +43,6 @@ class UsersControllerTest extends TestCase
     }
 
     /**
-     * Test index method
-     *
-     * @return void
-     * @link \App\Controller\UsersController::index()
-     */
-    public function testIndex(): void
-    {
-        $this->get('/api/users');
-
-        $this->assertResponseCode(200);
-        $this->assertContentType('application/json');
-        $body = json_decode((string)$this->_response->getBody(), true);
-        $this->assertCount(1, $body['users']);
-        $this->assertSame(['page' => 1, 'pages' => 1, 'total' => 1], $body['pagination']);
-    }
-
-    /**
      * Test view method
      *
      * @return void
@@ -86,39 +69,6 @@ class UsersControllerTest extends TestCase
 
         $this->assertResponseCode(404);
         $this->assertContentType('application/json');
-    }
-
-    /**
-     * Test add method
-     *
-     * @return void
-     * @link \App\Controller\UsersController::add()
-     */
-    public function testAdd(): void
-    {
-        $this->post('/api/users', (string)json_encode([
-            'name' => 'Alice',
-            'email' => 'alice@example.com',
-            'password' => 'secret123',
-        ]));
-
-        $this->assertResponseCode(201);
-        $this->assertSame(2, $this->getTableLocator()->get('Users')->find()->count());
-    }
-
-    /**
-     * Missing fields give a 422 with the errors.
-     *
-     * @return void
-     * @link \App\Controller\UsersController::add()
-     */
-    public function testAddInvalid(): void
-    {
-        $this->post('/api/users', '{}');
-
-        $this->assertResponseCode(422);
-        $body = json_decode((string)$this->_response->getBody(), true);
-        $this->assertArrayHasKey('name', $body['errors']);
     }
 
     /**
