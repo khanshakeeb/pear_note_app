@@ -10,6 +10,9 @@ RUN apt-get update \
 # pdo_mysql (talk to MariaDB), zip (Composer downloads).
 RUN docker-php-ext-install intl pdo_mysql zip
 
+# Xdebug, for step debugging in VS Code (settings are in php.ini).
+RUN pecl install xdebug-3.5.3 && docker-php-ext-enable xdebug
+
 # Composer, copied from its official image.
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 

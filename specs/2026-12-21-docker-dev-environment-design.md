@@ -27,7 +27,8 @@ MariaDB.
 ## Non-goals
 
 - Production or deployment setup (no Nginx, TLS, image optimization).
-- Xdebug or step debugging. This could come in a later episode.
+- ~~Xdebug or step debugging.~~ Added on 2026-12-26, see "Step debugging
+  with Xdebug" below.
 - Fixing the CI workflow (`.github/workflows/ci.yml`). That's a separate task.
 
 ## Anti-goals
@@ -70,6 +71,9 @@ pear_note_app/
 │       ├── Dockerfile        # PHP 8.2 + Apache + extensions + Composer
 │       └── php.ini           # dev settings (OPcache revalidation, errors on)
 ├── docker-compose.yml        # app, db, phpmyadmin services + volume
+├── .vscode/
+│   ├── launch.json           # "Listen for Xdebug" debug config
+│   └── extensions.json       # recommends the PHP Debug extension
 ├── .env.example              # committed template
 ├── .env                      # real values, git-ignored (copied from example)
 └── .dockerignore
@@ -94,6 +98,27 @@ pear_note_app/
   `localhost:8765`.
 - `depends_on` the `db` service with `condition: service_healthy`, so the app
   doesn't start before MariaDB accepts connections.
+
+### Step debugging with Xdebug (added 2026-12-26)
+
+VS Code only lets you place breakpoints in PHP files once a PHP debugger
+extension is installed, and they only stop if Xdebug runs in the container.
+
+- **Dockerfile:** `pecl install xdebug-3.5.3 && docker-php-ext-enable xdebug`
+  (pinned).
+- **php.ini:** `xdebug.mode=debug`, `xdebug.start_with_request=yes`,
+  `xdebug.client_host=host.docker.internal`, `xdebug.client_port=9003`, and
+  `xdebug.log_level=0` so requests stay quiet when no debugger is listening.
+- **docker-compose.yml:** `extra_hosts: host.docker.internal:host-gateway` on
+  `app`, so Linux resolves the host the way Docker Desktop already does.
+- **VS Code:** install the **PHP Debug** extension (`xdebug.php-debug`, also
+  recommended in `.vscode/extensions.json`). `.vscode/launch.json` has a
+  "Listen for Xdebug" config on port 9003 that maps `/var/www/html` to
+  `${workspaceFolder}`.
+- **Use it:** Run and Debug → "Listen for Xdebug" → set a breakpoint → load a
+  page or send a Postman request.
+- Composer turns Xdebug off for itself (via `composer/xdebug-handler`), so
+  Composer commands don't slow down.
 
 ### `db` service (MariaDB)
 

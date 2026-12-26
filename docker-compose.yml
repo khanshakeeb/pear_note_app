@@ -12,6 +12,9 @@ services:
         GID: ${HOST_GID:-1000}
     ports:
       - "8765:80"
+    # Lets Xdebug reach your computer on Linux too (Mac/Windows have it built in).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       # Your project folder, live inside the container: edit, save, refresh.
       - .:/var/www/html
