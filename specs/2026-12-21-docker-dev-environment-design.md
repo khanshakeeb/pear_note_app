@@ -1,7 +1,7 @@
 # Docker development environment for pear_note_app
 
 Date: 2026-12-21
-Status: Draft, awaiting review
+Status: Implemented. Xdebug was added on 2026-12-26.
 
 ## Intent
 
@@ -67,16 +67,18 @@ MariaDB.
 ```
 pear_note_app/
 ├── docker/
-│   └── php/
-│       ├── Dockerfile        # PHP 8.2 + Apache + extensions + Composer
-│       └── php.ini           # dev settings (OPcache revalidation, errors on)
+│   ├── php/
+│   │   ├── Dockerfile        # PHP 8.2 + Apache + extensions + Xdebug + Composer
+│   │   └── php.ini           # dev settings (OPcache revalidation, errors on, Xdebug)
+│   └── mariadb/
+│       └── init/
+│           └── 01-create-test-db.sh  # creates the test database on first start
 ├── docker-compose.yml        # app, db, phpmyadmin services + volume
 ├── .vscode/
 │   ├── launch.json           # "Listen for Xdebug" debug config
 │   └── extensions.json       # recommends the PHP Debug extension
 ├── .env.example              # committed template
-├── .env                      # real values, git-ignored (copied from example)
-└── .dockerignore
+└── .env                      # real values, git-ignored (copied from example)
 ```
 
 ### `app` service (PHP 8.2 + Apache)
@@ -132,7 +134,7 @@ extension is installed, and they only stop if Xdebug runs in the container.
 - Host port **3307** → 3306, so viewers can connect a GUI client (TablePlus,
   DBeaver) without clashing with a MySQL they may already run on 3306.
 - A test database (`pear_note_app_test`) is created on first start by a
-  small SQL file mounted into `/docker-entrypoint-initdb.d/`, and the app user
+  small shell script, `01-create-test-db.sh`, mounted into `/docker-entrypoint-initdb.d/`, and the app user
   gets rights on it.
 
 ### `phpmyadmin` service
