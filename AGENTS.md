@@ -13,6 +13,7 @@ Design decisions live in `specs/`. Read the one that fits your task:
 - `specs/2026-12-24-rest-api-design.md`: REST API endpoints, response format and
   controller rules
 - `specs/2026-12-25-jwt-authentication-design.md`: signup, login and API tokens
+- `specs/2026-12-26-ownership-checks-design.md`: users can only reach their own data
 
 Put new specs in `specs/` too, and add them to this list.
 
