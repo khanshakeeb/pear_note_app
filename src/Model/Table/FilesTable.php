@@ -101,11 +101,6 @@ class FilesTable extends Table
             ->requirePresence('note_id', 'create')
             ->notEmptyString('note_id');
 
-        $validator
-            ->integer('user_id')
-            ->requirePresence('user_id', 'create')
-            ->notEmptyString('user_id');
-
         return $validator;
     }
 

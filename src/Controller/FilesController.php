@@ -51,6 +51,7 @@ class FilesController extends ApiController
     public function add(): void
     {
         $file = $this->Files->newEntity($this->request->getData());
+        $file->user_id = $this->userId();
 
         if ($this->Files->save($file)) {
             $this->respond(['file' => $file], 201);

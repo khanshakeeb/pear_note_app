@@ -51,6 +51,7 @@ class TagsController extends ApiController
     public function add(): void
     {
         $tag = $this->Tags->newEntity($this->request->getData());
+        $tag->user_id = $this->userId();
 
         if ($this->Tags->save($tag)) {
             $this->respond(['tag' => $tag], 201);

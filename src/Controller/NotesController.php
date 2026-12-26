@@ -51,6 +51,7 @@ class NotesController extends ApiController
     public function add(): void
     {
         $note = $this->Notes->newEntity($this->request->getData());
+        $note->user_id = $this->userId();
 
         if ($this->Notes->save($note)) {
             $this->respond(['note' => $note], 201);

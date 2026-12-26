@@ -98,7 +98,6 @@ class NotesControllerTest extends TestCase
     public function testAdd(): void
     {
         $this->post('/api/notes', (string)json_encode([
-            'user_id' => 1,
             'notebook_id' => 1,
             'title' => 'My note',
             'content' => 'Hello',
@@ -121,7 +120,6 @@ class NotesControllerTest extends TestCase
         $this->assertResponseCode(422);
         $body = json_decode((string)$this->_response->getBody(), true);
         $this->assertArrayHasKey('title', $body['errors']);
-        $this->assertArrayHasKey('user_id', $body['errors']);
         $this->assertArrayHasKey('notebook_id', $body['errors']);
     }
 

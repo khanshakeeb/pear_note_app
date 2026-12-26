@@ -51,6 +51,7 @@ class NotebooksController extends ApiController
     public function add(): void
     {
         $notebook = $this->Notebooks->newEntity($this->request->getData());
+        $notebook->user_id = $this->userId();
 
         if ($this->Notebooks->save($notebook)) {
             $this->respond(['notebook' => $notebook], 201);

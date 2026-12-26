@@ -31,6 +31,16 @@ abstract class ApiController extends AppController
     }
 
     /**
+     * Get the id of the logged-in user.
+     *
+     * @return int
+     */
+    protected function userId(): int
+    {
+        return (int)$this->Authentication->getIdentityData('id');
+    }
+
+    /**
      * Send data as JSON.
      *
      * @param array<string, mixed> $data The data to send.

@@ -1,0 +1,152 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Test\TestCase\Controller;
+
+use App\Test\ApiAuthTrait;
+use Cake\Datasource\EntityInterface;
+use Cake\TestSuite\IntegrationTestTrait;
+use Cake\TestSuite\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+/**
+ * Users can only reach their own data.
+ *
+ * The fixtures belong to Alice (user 1). In these tests Bob (user 2) is logged in.
+ */
+class OwnershipTest extends TestCase
+{
+    use ApiAuthTrait;
+    use IntegrationTestTrait;
+
+    /**
+     * Fixtures
+     *
+     * @var array<string>
+     */
+    protected array $fixtures = [
+        'app.Users',
+        'app.Notebooks',
+        'app.Notes',
+        'app.Tags',
+        'app.NotesTags',
+        'app.Files',
+    ];
+
+    /**
+     * Create Bob with one notebook, note and tag, and log him in.
+     *
+     * @return void
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->insert('Users', [
+            'id' => 2,
+            'name' => 'Bob',
+            'email' => 'bob@example.com',
+            'password' => 'secret123',
+            'active' => true,
+        ]);
+        $this->insert('Notebooks', ['id' => 2, 'user_id' => 2, 'title' => 'Bob']);
+        $this->insert('Notes', ['id' => 2, 'user_id' => 2, 'notebook_id' => 2, 'title' => 'Bob', 'content' => 'Bob']);
+        $this->insert('Tags', ['id' => 2, 'user_id' => 2, 'name' => 'Bob']);
+
+        $this->sendJson($this->tokenFor(2));
+    }
+
+    /**
+     * Save a record without going through the API.
+     *
+     * @param string $table The table name.
+     * @param array<string, mixed> $data The fields.
+     * @return void
+     */
+    private function insert(string $table, array $data): void
+    {
+        $table = $this->getTableLocator()->get($table);
+        $table->saveOrFail($table->newEntity($data, ['accessibleFields' => ['*' => true]]));
+    }
+
+    /**
+     * Valid data for creating each kind of record as Bob.
+     *
+     * @return array<string, array{string, array<string, mixed>}>
+     */
+    public static function newRecords(): array
+    {
+        return [
+            'notebook' => ['Notebooks', ['title' => 'New']],
+            'note' => ['Notes', ['notebook_id' => 2, 'title' => 'New', 'content' => 'New']],
+            'tag' => ['Tags', ['name' => 'New']],
+            'file' => ['Files', [
+                'note_id' => 2,
+                'original_name' => 'a.txt',
+                'stored_name' => 'b.txt',
+                'extension' => 'txt',
+                'path' => 'uploads/b.txt',
+                'mime_type' => 'text/plain',
+                'size' => 10,
+            ]],
+        ];
+    }
+
+    /**
+     * New records belong to the logged-in user.
+     *
+     * @param string $table The table name.
+     * @param array<string, mixed> $data The fields to send.
+     * @return void
+     */
+    #[DataProvider('newRecords')]
+    public function testAddUsesOwnerFromToken(string $table, array $data): void
+    {
+        $this->post('/api/' . strtolower($table), (string)json_encode($data));
+
+        $this->assertResponseCode(201);
+        $this->assertSame(2, $this->newest($table)->get('user_id'));
+    }
+
+    /**
+     * Bob can't create records in Alice's name.
+     *
+     * @param string $table The table name.
+     * @param array<string, mixed> $data The fields to send.
+     * @return void
+     */
+    #[DataProvider('newRecords')]
+    public function testAddIgnoresUserId(string $table, array $data): void
+    {
+        $this->post('/api/' . strtolower($table), (string)json_encode($data + ['user_id' => 1]));
+
+        $this->assertResponseCode(201);
+        $this->assertSame(2, $this->newest($table)->get('user_id'));
+    }
+
+    /**
+     * Bob can't give his note to Alice.
+     *
+     * @return void
+     */
+    public function testEditIgnoresUserId(): void
+    {
+        $this->patch('/api/notes/2', (string)json_encode(['title' => 'Changed', 'user_id' => 1]));
+
+        $this->assertResponseCode(200);
+        $note = $this->getTableLocator()->get('Notes')->get(2);
+        $this->assertSame('Changed', $note->get('title'));
+        $this->assertSame(2, $note->get('user_id'));
+    }
+
+    /**
+     * Get the record that was created last.
+     *
+     * @param string $table The table name.
+     * @return \Cake\Datasource\EntityInterface
+     */
+    private function newest(string $table): EntityInterface
+    {
+        return $this->getTableLocator()->get($table)->find()->orderByDesc('id')->firstOrFail();
+    }
+}

@@ -95,7 +95,6 @@ class FilesControllerTest extends TestCase
     public function testAdd(): void
     {
         $this->post('/api/files', (string)json_encode([
-            'user_id' => 1,
             'note_id' => 1,
             'original_name' => 'a.txt',
             'stored_name' => 'b.txt',
@@ -123,7 +122,6 @@ class FilesControllerTest extends TestCase
         $body = json_decode((string)$this->_response->getBody(), true);
         $this->assertArrayHasKey('original_name', $body['errors']);
         $this->assertArrayHasKey('note_id', $body['errors']);
-        $this->assertArrayHasKey('user_id', $body['errors']);
     }
 
     /**

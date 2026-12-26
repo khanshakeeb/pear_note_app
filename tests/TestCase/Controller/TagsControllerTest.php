@@ -96,7 +96,6 @@ class TagsControllerTest extends TestCase
     public function testAdd(): void
     {
         $this->post('/api/tags', (string)json_encode([
-            'user_id' => 1,
             'name' => 'php',
         ]));
 
@@ -117,7 +116,6 @@ class TagsControllerTest extends TestCase
         $this->assertResponseCode(422);
         $body = json_decode((string)$this->_response->getBody(), true);
         $this->assertArrayHasKey('name', $body['errors']);
-        $this->assertArrayHasKey('user_id', $body['errors']);
     }
 
     /**
