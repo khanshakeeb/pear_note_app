@@ -97,6 +97,18 @@ curl -X POST http://localhost:8765/api/tags \
   -d '{"user_id":1,"name":"php"}'
 ```
 
+### With Postman
+
+Import `postman/pear_note_app.postman_collection.json`. It has every endpoint.
+
+- **Log in** saves the token, and the collection sends it with every request except
+  signup, login and the health check.
+- **Create** requests save the new id for the view, update and delete requests.
+- **The Users folder works on a second user,** so you don't delete your own account
+  by accident.
+- **When you add or change an endpoint, update the collection too.** If you export
+  it from Postman, clear the `token` variable before you commit it.
+
 ## Not done yet
 
 Don't put the API online before these are fixed:
