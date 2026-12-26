@@ -140,6 +140,85 @@ class OwnershipTest extends TestCase
     }
 
     /**
+     * The four kinds of records that have an owner.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function tables(): array
+    {
+        return [
+            'notebooks' => ['Notebooks'],
+            'notes' => ['Notes'],
+            'tags' => ['Tags'],
+            'files' => ['Files'],
+        ];
+    }
+
+    /**
+     * Lists don't show Alice's records.
+     *
+     * @param string $table The table name.
+     * @return void
+     */
+    #[DataProvider('tables')]
+    public function testIndexShowsOnlyOwnRecords(string $table): void
+    {
+        $url = strtolower($table);
+        $this->get("/api/$url");
+
+        $this->assertResponseCode(200);
+        $body = json_decode((string)$this->_response->getBody(), true);
+        $this->assertNotContains(1, array_column($body[$url], 'user_id'));
+        $this->assertSame(count($body[$url]), $body['pagination']['total']);
+    }
+
+    /**
+     * Alice's records look like they don't exist.
+     *
+     * @param string $table The table name.
+     * @return void
+     */
+    #[DataProvider('tables')]
+    public function testViewSomeoneElses(string $table): void
+    {
+        $this->get('/api/' . strtolower($table) . '/1');
+
+        $this->assertResponseCode(404);
+    }
+
+    /**
+     * Bob can't change Alice's records.
+     *
+     * @param string $table The table name.
+     * @return void
+     */
+    #[DataProvider('tables')]
+    public function testEditSomeoneElses(string $table): void
+    {
+        $data = ['title' => 'Hacked', 'name' => 'Hacked', 'original_name' => 'Hacked'];
+        $this->patch('/api/' . strtolower($table) . '/1', (string)json_encode($data));
+
+        $this->assertResponseCode(404);
+        $record = $this->getTableLocator()->get($table)->get(1);
+        $this->assertNotContains('Hacked', $record->toArray());
+    }
+
+    /**
+     * Bob can't delete Alice's records.
+     *
+     * @param string $table The table name.
+     * @return void
+     */
+    #[DataProvider('tables')]
+    public function testDeleteSomeoneElses(string $table): void
+    {
+        $this->delete('/api/' . strtolower($table) . '/1');
+
+        $this->assertResponseCode(404);
+        $this->assertTrue($this->getTableLocator()->get($table)->exists(['id' => 1]));
+    }
+
+    /**
      * Get the record that was created last.
      *
      * @param string $table The table name.

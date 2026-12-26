@@ -44,6 +44,7 @@ class FilesTable extends Table
         $this->setPrimaryKey('id');
 
         $this->addBehavior('Timestamp');
+        $this->addBehavior('Owner');
 
         $this->belongsTo('Notes', [
             'foreignKey' => 'note_id',

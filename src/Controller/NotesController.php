@@ -17,7 +17,8 @@ class NotesController extends ApiController
      */
     public function index(): void
     {
-        $notes = $this->paginate($this->Notes->find()->contain(['Users', 'Notebooks']));
+        $query = $this->Notes->find('ownedBy', userId: $this->userId())->contain(['Users', 'Notebooks']);
+        $notes = $this->paginate($query);
 
         $this->respond([
             'notes' => $notes,
@@ -38,7 +39,8 @@ class NotesController extends ApiController
      */
     public function view(string $id): void
     {
-        $note = $this->Notes->get($id, contain: ['Users', 'Notebooks', 'Tags', 'Files']);
+        $contain = ['Users', 'Notebooks', 'Tags', 'Files'];
+        $note = $this->Notes->get($id, 'ownedBy', contain: $contain, userId: $this->userId());
 
         $this->respond(['note' => $note]);
     }
@@ -69,7 +71,7 @@ class NotesController extends ApiController
      */
     public function edit(string $id): void
     {
-        $note = $this->Notes->get($id, contain: ['Tags']);
+        $note = $this->Notes->get($id, 'ownedBy', contain: ['Tags'], userId: $this->userId());
         $note = $this->Notes->patchEntity($note, $this->request->getData());
 
         if ($this->Notes->save($note)) {
@@ -88,7 +90,7 @@ class NotesController extends ApiController
      */
     public function delete(string $id): void
     {
-        $note = $this->Notes->get($id);
+        $note = $this->Notes->get($id, 'ownedBy', userId: $this->userId());
         $this->Notes->deleteOrFail($note);
 
         $this->respond(['message' => 'The note has been deleted.']);

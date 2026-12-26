@@ -17,7 +17,8 @@ class TagsController extends ApiController
      */
     public function index(): void
     {
-        $tags = $this->paginate($this->Tags->find()->contain(['Users']));
+        $query = $this->Tags->find('ownedBy', userId: $this->userId())->contain(['Users']);
+        $tags = $this->paginate($query);
 
         $this->respond([
             'tags' => $tags,
@@ -38,7 +39,7 @@ class TagsController extends ApiController
      */
     public function view(string $id): void
     {
-        $tag = $this->Tags->get($id, contain: ['Users', 'Notes']);
+        $tag = $this->Tags->get($id, 'ownedBy', contain: ['Users', 'Notes'], userId: $this->userId());
 
         $this->respond(['tag' => $tag]);
     }
@@ -69,7 +70,7 @@ class TagsController extends ApiController
      */
     public function edit(string $id): void
     {
-        $tag = $this->Tags->get($id, contain: ['Notes']);
+        $tag = $this->Tags->get($id, 'ownedBy', contain: ['Notes'], userId: $this->userId());
         $tag = $this->Tags->patchEntity($tag, $this->request->getData());
 
         if ($this->Tags->save($tag)) {
@@ -88,7 +89,7 @@ class TagsController extends ApiController
      */
     public function delete(string $id): void
     {
-        $tag = $this->Tags->get($id);
+        $tag = $this->Tags->get($id, 'ownedBy', userId: $this->userId());
         $this->Tags->deleteOrFail($tag);
 
         $this->respond(['message' => 'The tag has been deleted.']);

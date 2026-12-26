@@ -17,7 +17,8 @@ class FilesController extends ApiController
      */
     public function index(): void
     {
-        $files = $this->paginate($this->Files->find()->contain(['Notes', 'Users']));
+        $query = $this->Files->find('ownedBy', userId: $this->userId())->contain(['Notes', 'Users']);
+        $files = $this->paginate($query);
 
         $this->respond([
             'files' => $files,
@@ -38,7 +39,7 @@ class FilesController extends ApiController
      */
     public function view(string $id): void
     {
-        $file = $this->Files->get($id, contain: ['Notes', 'Users']);
+        $file = $this->Files->get($id, 'ownedBy', contain: ['Notes', 'Users'], userId: $this->userId());
 
         $this->respond(['file' => $file]);
     }
@@ -69,7 +70,7 @@ class FilesController extends ApiController
      */
     public function edit(string $id): void
     {
-        $file = $this->Files->get($id);
+        $file = $this->Files->get($id, 'ownedBy', userId: $this->userId());
         $file = $this->Files->patchEntity($file, $this->request->getData());
 
         if ($this->Files->save($file)) {
@@ -88,7 +89,7 @@ class FilesController extends ApiController
      */
     public function delete(string $id): void
     {
-        $file = $this->Files->get($id);
+        $file = $this->Files->get($id, 'ownedBy', userId: $this->userId());
         $this->Files->deleteOrFail($file);
 
         $this->respond(['message' => 'The file has been deleted.']);

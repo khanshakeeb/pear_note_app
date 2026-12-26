@@ -17,7 +17,8 @@ class NotebooksController extends ApiController
      */
     public function index(): void
     {
-        $notebooks = $this->paginate($this->Notebooks->find()->contain(['Users']));
+        $query = $this->Notebooks->find('ownedBy', userId: $this->userId())->contain(['Users']);
+        $notebooks = $this->paginate($query);
 
         $this->respond([
             'notebooks' => $notebooks,
@@ -38,7 +39,7 @@ class NotebooksController extends ApiController
      */
     public function view(string $id): void
     {
-        $notebook = $this->Notebooks->get($id, contain: ['Users', 'Notes']);
+        $notebook = $this->Notebooks->get($id, 'ownedBy', contain: ['Users', 'Notes'], userId: $this->userId());
 
         $this->respond(['notebook' => $notebook]);
     }
@@ -69,7 +70,7 @@ class NotebooksController extends ApiController
      */
     public function edit(string $id): void
     {
-        $notebook = $this->Notebooks->get($id);
+        $notebook = $this->Notebooks->get($id, 'ownedBy', userId: $this->userId());
         $notebook = $this->Notebooks->patchEntity($notebook, $this->request->getData());
 
         if ($this->Notebooks->save($notebook)) {
@@ -88,7 +89,7 @@ class NotebooksController extends ApiController
      */
     public function delete(string $id): void
     {
-        $notebook = $this->Notebooks->get($id);
+        $notebook = $this->Notebooks->get($id, 'ownedBy', userId: $this->userId());
         $this->Notebooks->deleteOrFail($notebook);
 
         $this->respond(['message' => 'The notebook has been deleted.']);
