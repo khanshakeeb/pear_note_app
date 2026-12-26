@@ -219,6 +219,85 @@ class OwnershipTest extends TestCase
     }
 
     /**
+     * Requests that try to link Bob's records to Alice's.
+     *
+     * @return array<string, array{string, string, array<string, mixed>, string}>
+     */
+    public static function linksToSomeoneElses(): array
+    {
+        $note = self::newRecords()['note'][1];
+        $file = self::newRecords()['file'][1];
+
+        return [
+            'new note in her notebook' => ['POST', '/api/notes', ['notebook_id' => 1] + $note, 'notebook_id'],
+            'move note to her notebook' => ['PATCH', '/api/notes/2', ['notebook_id' => 1], 'notebook_id'],
+            'new note with her tag' => ['POST', '/api/notes', $note + ['tags' => ['_ids' => [1]]], 'tags'],
+            'add her tag to a note' => ['PATCH', '/api/notes/2', ['tags' => ['_ids' => [1, 2]]], 'tags'],
+            'new file on her note' => ['POST', '/api/files', ['note_id' => 1] + $file, 'note_id'],
+        ];
+    }
+
+    /**
+     * Bob can't use Alice's notebook, tag or note.
+     *
+     * @param string $method The HTTP method.
+     * @param string $url The URL.
+     * @param array<string, mixed> $data The fields to send.
+     * @param string $field The field that should have an error.
+     * @return void
+     */
+    #[DataProvider('linksToSomeoneElses')]
+    public function testLinkToSomeoneElses(string $method, string $url, array $data, string $field): void
+    {
+        $this->_sendRequest($url, $method, (string)json_encode($data));
+
+        $this->assertResponseCode(422);
+        $body = json_decode((string)$this->_response->getBody(), true);
+        $this->assertArrayHasKey($field, $body['errors']);
+    }
+
+    /**
+     * Bob can use his own tag.
+     *
+     * @return void
+     */
+    public function testAddOwnTag(): void
+    {
+        $this->patch('/api/notes/2', (string)json_encode(['tags' => ['_ids' => [2]]]));
+
+        $this->assertResponseCode(200);
+        $note = $this->getTableLocator()->get('Notes')->get(2, contain: ['Tags']);
+        $this->assertSame([2], array_column($note->get('tags'), 'id'));
+    }
+
+    /**
+     * Bob can't change Alice's tag by sending it inside his own note.
+     *
+     * @return void
+     */
+    public function testNestedTagIsIgnored(): void
+    {
+        $this->patch('/api/notes/2', (string)json_encode(['tags' => [['id' => 1, 'name' => 'Hacked']]]));
+
+        $this->assertResponseCode(200);
+        $this->assertNotSame('Hacked', $this->getTableLocator()->get('Tags')->get(1)->get('name'));
+        $this->assertSame(0, $this->getTableLocator()->get('NotesTags')->find()->where(['note_id' => 2])->count());
+    }
+
+    /**
+     * A new tag inside a note is ignored too. It would have no owner.
+     *
+     * @return void
+     */
+    public function testNestedNewTagIsIgnored(): void
+    {
+        $this->patch('/api/notes/2', (string)json_encode(['tags' => [['name' => 'New']]]));
+
+        $this->assertResponseCode(200);
+        $this->assertSame(2, $this->getTableLocator()->get('Tags')->find()->count());
+    }
+
+    /**
      * Get the record that was created last.
      *
      * @param string $table The table name.

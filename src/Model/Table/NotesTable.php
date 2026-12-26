@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
+use App\Model\Entity\Note;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -103,7 +104,22 @@ class NotesTable extends Table
     public function buildRules(RulesChecker $rules): RulesChecker
     {
         $rules->add($rules->existsIn(['user_id'], 'Users'), ['errorField' => 'user_id']);
-        $rules->add($rules->existsIn(['notebook_id'], 'Notebooks'), ['errorField' => 'notebook_id']);
+
+        // The notebook must belong to the owner of the note
+        $rules->add(function (Note $note): bool {
+            return $this->Notebooks->exists(['id' => $note->notebook_id, 'user_id' => $note->user_id]);
+        }, ['errorField' => 'notebook_id', 'message' => 'This value does not exist']);
+
+        // So must the tags
+        $rules->add(function (Note $note): bool {
+            foreach ($note->tags ?? [] as $tag) {
+                if ($tag->user_id !== $note->user_id) {
+                    return false;
+                }
+            }
+
+            return true;
+        }, ['errorField' => 'tags', 'message' => 'This value does not exist']);
 
         return $rules;
     }

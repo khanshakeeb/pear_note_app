@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
+use App\Model\Entity\File;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -114,8 +115,12 @@ class FilesTable extends Table
      */
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->existsIn(['note_id'], 'Notes'), ['errorField' => 'note_id']);
         $rules->add($rules->existsIn(['user_id'], 'Users'), ['errorField' => 'user_id']);
+
+        // The note must belong to the owner of the file
+        $rules->add(function (File $file): bool {
+            return $this->Notes->exists(['id' => $file->note_id, 'user_id' => $file->user_id]);
+        }, ['errorField' => 'note_id', 'message' => 'This value does not exist']);
 
         return $rules;
     }

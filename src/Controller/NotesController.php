@@ -11,6 +11,11 @@ namespace App\Controller;
 class NotesController extends ApiController
 {
     /**
+     * Choose tags by id: "tags": {"_ids": [1, 2]}. Clients can't create or change tags here.
+     */
+    private const SAVE_OPTIONS = ['associated' => ['Tags' => ['onlyIds' => true]]];
+
+    /**
      * List notes, one page at a time: GET /api/notes?page=1
      *
      * @return void
@@ -52,7 +57,7 @@ class NotesController extends ApiController
      */
     public function add(): void
     {
-        $note = $this->Notes->newEntity($this->request->getData());
+        $note = $this->Notes->newEntity($this->request->getData(), self::SAVE_OPTIONS);
         $note->user_id = $this->userId();
 
         if ($this->Notes->save($note)) {
@@ -72,7 +77,7 @@ class NotesController extends ApiController
     public function edit(string $id): void
     {
         $note = $this->Notes->get($id, 'ownedBy', contain: ['Tags'], userId: $this->userId());
-        $note = $this->Notes->patchEntity($note, $this->request->getData());
+        $note = $this->Notes->patchEntity($note, $this->request->getData(), self::SAVE_OPTIONS);
 
         if ($this->Notes->save($note)) {
             $this->respond(['note' => $note]);
