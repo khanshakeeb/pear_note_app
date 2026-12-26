@@ -8,7 +8,8 @@ Plan: `specs/2026-12-25-jwt-authentication-plan.md`
 
 Let people sign up and log in to the REST API. Login returns a JWT (a signed
 token), and every other API request must send it. This episode answers "who are
-you?". The next one answers "what are you allowed to touch?".
+you?". `specs/2026-12-26-ownership-checks-design.md` answers "what are you allowed
+to touch?".
 
 ## Endpoints
 
@@ -25,7 +26,7 @@ you?". The next one answers "what are you allowed to touch?".
 1. **Signup accepts only `name`, `email` and `password`.** Other fields, such as
    `active`, are ignored.
 2. **Passwords are always hashed.** The `User` entity does it, so it works for
-   signup, `POST /api/users` and `PATCH /api/users/1`.
+   signup and `PATCH /api/users/1`.
 3. **`password` and `reset_password` are never in a response.**
 4. **Clients send the token in a header:** `Authorization: Bearer <token>`. A token
    in the URL (`?token=`) is not accepted, because URLs end up in logs.
@@ -51,11 +52,10 @@ you?". The next one answers "what are you allowed to touch?".
 - **Sessions and cookies.** Simple for a website, but awkward for API clients,
   and `/api` would need CSRF protection again.
 
-## Not in this episode
+## Not included
 
-- **Ownership.** Any logged-in user can still read and change everyone's data,
-  including other users' passwords. **Don't put the API online before this is
-  fixed.**
+- **Ownership.** Added on 2026-12-26, see
+  `specs/2026-12-26-ownership-checks-design.md`.
 - Refresh tokens and logout. Until a token expires, only deactivating or deleting
   the user stops it.
 - Password reset, email confirmation, password strength rules and a limit on

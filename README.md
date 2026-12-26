@@ -107,6 +107,9 @@ curl -X POST http://localhost:8765/api/login -H 'Content-Type: application/json'
 curl http://localhost:8765/api/notes -H 'Authorization: Bearer <token>'
 ```
 
+You can only see and change your own data. Someone else's note gives a 404, as if it
+doesn't exist.
+
 ### Try the API with Postman
 
 1. In [Postman](https://www.postman.com/downloads/), click **Import** and choose
@@ -114,6 +117,12 @@ curl http://localhost:8765/api/notes -H 'Authorization: Bearer <token>'
 2. Send **Auth > Sign up**, then **Auth > Log in**. The token is saved for you, and
    every other request sends it.
 3. Try the rest. Create a notebook before a note, and a note before a file.
+
+To see that users can't reach each other's notes:
+
+1. Create a note as Alice.
+2. Change the `email` variable to `bob@example.com`, then sign up and log in again.
+3. Send **Notes > View note**. It still asks for Alice's note, so Bob gets a 404.
 
 ### Troubleshooting
 
@@ -124,7 +133,7 @@ curl http://localhost:8765/api/notes -H 'Authorization: Bearer <token>'
 | Tests fail with an unknown `pear_note_app_test` database | The test DB is only created on a brand-new volume. Run `docker compose down -v && docker compose up -d` once (this deletes your data). |
 | Changed `.env` passwords but the database login fails | MariaDB keeps the passwords it was first created with. Change them in phpMyAdmin, or reset with `docker compose down -v`. |
 | Login gives a 500 error: `Provided key is too short` | `SECURITY_SALT` in `.env` needs at least 32 characters. Make one with `openssl rand -hex 32`, then run `docker compose up -d`. |
-| API login says `Invalid email or password.` for a user you made before login was added | That password was saved as plain text, so it can't be checked. Delete the user in phpMyAdmin (this also deletes their notes) and sign up again, or set the password again with `PATCH /api/users/<id>` and another user's token. |
+| API login says `Invalid email or password.` for a user you made before login was added | That password was saved as plain text, so it can't be checked. Delete the user in phpMyAdmin (this also deletes their notes) and sign up again. |
 | Linux: permission errors in `tmp/` or `logs/` | Set `HOST_UID`/`HOST_GID` in `.env` (see First run), then `docker compose up -d --build`. |
 
 ## Layout

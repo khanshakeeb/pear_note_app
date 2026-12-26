@@ -2,7 +2,8 @@
 
 Date: 2026-12-24
 Status: Implemented. Login was added on 2026-12-25, see
-`specs/2026-12-25-jwt-authentication-design.md`.
+`specs/2026-12-25-jwt-authentication-design.md`. Ownership checks were added on
+2026-12-26, see `specs/2026-12-26-ownership-checks-design.md`.
 
 ## Intent
 
@@ -22,6 +23,8 @@ Each one has the same URLs, for example for notes:
 | `POST /api/notes` | `add` | 201 |
 | `PUT` or `PATCH /api/notes/1` | `edit` | 200 |
 | `DELETE /api/notes/1` | `delete` | 200 |
+
+`users` only has `view`, `edit` and `delete`, and only for your own account.
 
 Two more endpoints let people in. They are the only ones that work without a
 token:
@@ -43,7 +46,8 @@ if it doesn't.
 - **Not logged in (401):** the same format as other errors. A failed login only has
   a `message`.
 - **Other errors:** `{"message": "...", "url": "...", "code": 404}`. Broken JSON
-  gives 400 and a missing record gives 404. In debug mode, `file` and `line` are
+  gives 400 and a missing record gives 404. So does a
+  record that belongs to someone else. In debug mode, `file` and `line` are
   added.
 
 ## Rules for API controllers in this project
@@ -55,13 +59,21 @@ if it doesn't.
    `config/routes.php`. There are no catch-all routes, so a controller without a
    route can't be reached.
 4. **Require foreign keys on create.** Bake doesn't do this. Add
-   `->requirePresence('user_id', 'create')` in the table class. Without it, a
-   missing `user_id` gives a 500 database error instead of a 422.
+   `->requirePresence('notebook_id', 'create')` in the table class. Without it, a
+   missing `notebook_id` gives a 500 database error instead of a 422. `user_id` is
+   the exception, because the controller sets it.
 5. **Every action needs a token.** `ApiController` takes care of it. To open an
    action to everyone, call `$this->Authentication->allowUnauthenticated(['name'])`
    in the controller's `initialize()`, like `AuthController` does.
-6. **Test every action** in `tests/TestCase/Controller/`. Use `ApiAuthTrait` to send
-   a token.
+6. **Only reach the user's own records.** For a table with a `user_id`:
+   - Add `$this->addBehavior('Owner')` to the table class.
+   - Use `find('ownedBy', userId: $this->userId())`, and
+     `get($id, 'ownedBy', userId: $this->userId())`.
+   - In `add()`, set `$record->user_id = $this->userId()`.
+   - Leave `user_id` and linked records out of `$_accessible` in the entity.
+   - If it links to another record, check that record's owner in `buildRules()`.
+7. **Test every action** in `tests/TestCase/Controller/`. Use `ApiAuthTrait` to send
+   a token, and add new tables to `OwnershipTest`.
 
 ## How it was made
 
@@ -94,7 +106,7 @@ curl http://localhost:8765/api/notes/1 -H 'Authorization: Bearer <token>'
 curl -X POST http://localhost:8765/api/tags \
   -H 'Authorization: Bearer <token>' \
   -H 'Content-Type: application/json' \
-  -d '{"user_id":1,"name":"php"}'
+  -d '{"name":"php"}'
 ```
 
 ### With Postman
@@ -104,17 +116,15 @@ Import `postman/pear_note_app.postman_collection.json`. It has every endpoint.
 - **Log in** saves the token, and the collection sends it with every request except
   signup, login and the health check.
 - **Create** requests save the new id for the view, update and delete requests.
-- **The Users folder works on a second user,** so you don't delete your own account
-  by accident.
+- **The Users folder works on your own account.** It's near the end because deleting
+  your account also deletes your data and stops your token.
 - **When you add or change an endpoint, update the collection too.** If you export
   it from Postman, clear the `token` variable before you commit it.
 
 ## Not done yet
 
-Don't put the API online before these are fixed:
+Look at these before you put the API online:
 
-- **Owners aren't checked.** Any logged-in user can read, change and delete
-  everyone's data, even other users' passwords. Clients choose the `user_id`, and
-  a note can go in another user's notebook.
 - **No file uploads.** `/api/files` only saves the details of a file, not the
   file itself.
+- **No limit on login attempts,** so passwords can be guessed.

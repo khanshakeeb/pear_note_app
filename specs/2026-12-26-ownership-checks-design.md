@@ -1,7 +1,7 @@
 # Ownership checks for pear_note_app
 
 Date: 2026-12-26
-Status: Approved.
+Status: Implemented.
 
 ## Intent
 
